@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VZ Commission Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #E8000D; --red-soft: rgba(232,0,13,0.1); --red-border: rgba(232,0,13,0.3);
+    --black: #0d0d0d; --surface: #161616; --surface2: #1f1f1f;
+    --border: rgba(255,255,255,0.08); --muted: #666; --text: #f0f0f0;
+    --gold: #FFB800; --green: #00C853;
+  }
+  body { background: var(--black); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; }
+  .container { max-width: 680px; margin: 0 auto; padding: 0 18px 80px; }
+
+header { padding: 36px 0 24px; border-bottom: 1px solid var(–border); margin-bottom: 28px; }
+.header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.vz-badge { background: var(–red); color: white; font-weight: 800; font-size: 13px; padding: 5px 10px; border-radius: 6px; letter-spacing: 1px; }
+header h1 { font-size: clamp(20px, 4vw, 28px); font-weight: 700; letter-spacing: -0.5px; }
+header p { font-size: 13px; color: var(–muted); margin-top: 2px; }
+
+.card { background: var(–surface); border: 1px solid var(–border); border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+.card.highlight { border-color: var(–red-border); }
+.card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.bucket-desc { font-size: 12px; color: var(–muted); margin-bottom: 14px; line-height: 1.5; }
+.note { font-size: 12px; color: var(–muted); line-height: 1.5; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 440px) { .field-row { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 11px; font-weight: 700; color: var(–muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+.prefix-wrap { position: relative; }
+.prefix-wrap span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(–muted); font-size: 14px; pointer-events: none; }
+input[type=“number”] {
+background: var(–surface2); border: 1px solid var(–border); border-radius: 8px;
+padding: 10px 13px; color: var(–text); font-family: ‘Outfit’, sans-serif;
+font-size: 15px; font-weight: 500; width: 100%;
+transition: border-color 0.2s, box-shadow 0.2s; -moz-appearance: textfield;
+}
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+input:focus { outline: none; border-color: var(–red); box-shadow: 0 0 0 3px var(–red-soft); }
+.prefix-wrap input { padding-left: 24px; }
+
+.btn-calc {
+width: 100%; padding: 15px; background: var(–red); color: white; border: none;
+border-radius: 10px; font-family: ‘Outfit’, sans-serif; font-size: 16px; font-weight: 700;
+cursor: pointer; transition: opacity 0.2s, transform 0.1s; margin-top: 4px;
+}
+.btn-calc:hover { opacity: 0.88; }
+.btn-calc:active { transform: scale(0.99); }
+
+#results { display: none; animation: fadeUp 0.35s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+.hero { background: var(–red); border-radius: 14px; padding: 24px 22px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+.hero .hl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; opacity: 0.75; margin-bottom: 4px; }
+.hero .hv { font-size: 36px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+.hero .hs { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+.hero-right { text-align: right; }
+.hero-right .hv { font-size: 22px; }
+
+.bucket-result { background: var(–surface); border: 1px solid var(–border); border-radius: 14px; padding: 18px 20px; margin-bottom: 12px; }
+.br-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.br-name { font-size: 15px; font-weight: 700; }
+.br-sub  { font-size: 12px; color: var(–muted); margin-top: 2px; }
+.br-pct  { font-size: 26px; font-weight: 800; text-align: right; }
+.br-pct-label { font-size: 11px; color: var(–muted); margin-top: 1px; text-align: right; }
+
+.prog-wrap { height: 8px; background: var(–surface2); border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+.prog-fill { height: 100%; border-radius: 4px; background: var(–red); transition: width 0.8s ease; }
+.prog-fill.green { background: var(–green); }
+.prog-fill.gold  { background: var(–gold); }
+
+.stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.mini-stat { background: var(–surface2); border-radius: 8px; padding: 10px 12px; text-align: center; }
+.ms-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(–muted); margin-bottom: 4px; }
+.ms-val   { font-size: 16px; font-weight: 700; line-height: 1; }
+.ms-val.red   { color: #ff5555; }
+.ms-val.green { color: var(–green); }
+.ms-val.gold  { color: var(–gold); }
+
+.need-box { margin-top: 12px; background: rgba(255,184,0,0.06); border: 1px solid rgba(255,184,0,0.2); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(–gold); font-weight: 500; }
+.need-box.done { background: rgba(0,200,83,0.06); border-color: rgba(0,200,83,0.2); color: var(–green); }
+
+.shift-item { background: var(–surface2); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.shift-item:last-child { margin-bottom: 0; }
+.si-name { font-size: 14px; font-weight: 600; }
+.si-sub  { font-size: 12px; color: var(–muted); margin-top: 3px; }
+.si-amt  { font-size: 26px; font-weight: 800; text-align: right; }
+.si-label{ font-size: 11px; color: var(–muted); margin-top: 2px; text-align: right; }
+.si-amt.green { color: var(–green); }
+.si-amt.gold  { color: var(–gold); }
+.si-amt.red   { color: #ff5555; }
+
+.overall-card { background: var(–surface); border: 1px solid var(–border); border-radius: 14px; padding: 18px 20px; margin-bottom: 12px; }
+.overall-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+.og-box { background: var(–surface2); border-radius: 10px; padding: 12px; text-align: center; }
+.og-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(–muted); margin-bottom: 5px; }
+.og-val   { font-size: 20px; font-weight: 800; line-height: 1; }
+
+.reset-btn { display: block; text-align: center; color: var(–muted); font-size: 13px; font-weight: 500; cursor: pointer; margin-top: 20px; text-decoration: underline; text-underline-offset: 3px; }
+.reset-btn:hover { color: var(–text); }
+</style>
+
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-top">
+      <div class="vz-badge">VZ</div>
+      <h1>Commission Coach 💰</h1>
+    </div>
+    <p>Enter your numbers to see pacing and per-shift goals.</p>
+  </header>
+
+  <div id="input-section">
+
+```
+<div class="card highlight">
+  <div class="card-title">📅 Shifts Remaining This Month</div>
+  <p class="note" style="margin-bottom:14px;">How many shifts do you have left? We'll calculate exactly what you need per shift to hit 100% 🎯</p>
+  <div class="field">
+    <label>Shifts Remaining</label>
+    <input type="number" id="shiftsLeft" placeholder="e.g. 12" min="1">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">📱 Phone Adds & VHI</div>
+  <div class="bucket-desc">Phone activations + VHI home internet.</div>
+  <div class="field-row">
+    <div class="field">
+      <label>My Target ($)</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="b1Target" placeholder="e.g. 2708"></div>
+    </div>
+    <div class="field">
+      <label>Sales So Far ($)</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="b1Sales" placeholder="e.g. 900"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">🔄 Other Activations & Upgrades</div>
+  <div class="bucket-desc">Upgrades ($20) + Pull Through / tablet / watch ($50).</div>
+  <div class="field-row">
+    <div class="field">
+      <label>My Target ($)</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="b2Target" placeholder="e.g. 1109"></div>
+    </div>
+    <div class="field">
+      <label>Sales So Far ($)</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="b2Sales" placeholder="e.g. 580"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">⭐ Adjacent Services</div>
+  <div class="bucket-desc">Protection plans + Perks. Enter total sales dollars.</div>
+  <div class="field-row">
+    <div class="field">
+      <label>My Target ($)</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="b3Target" placeholder="e.g. 1425"></div>
+    </div>
+    <div class="field">
+      <label>Sales So Far ($)</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="b3Sales" placeholder="e.g. 671"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">🎯 Commission Targets (from CCRS)</div>
+  <p class="note" style="margin-bottom:14px;">What you earn per bucket at 100%.</p>
+  <div class="field-row">
+    <div class="field">
+      <label>📱 Phone & VHI</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="c1" placeholder="e.g. 900"></div>
+    </div>
+    <div class="field">
+      <label>🔄 Act & Upgrades</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="c2" placeholder="e.g. 300"></div>
+    </div>
+  </div>
+  <div class="field-row" style="margin-top:12px">
+    <div class="field">
+      <label>⭐ Adjacent Services</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="c3" placeholder="e.g. 300"></div>
+    </div>
+    <div class="field">
+      <label>⚡ SPIFF / Kicker</label>
+      <div class="prefix-wrap"><span>$</span><input type="number" id="spiff" placeholder="e.g. 0"></div>
+    </div>
+  </div>
+</div>
+
+<button class="btn-calc" onclick="calculate()">Calculate My Pacing 🚀</button>
+```
+
+  </div>
+
+  <div id="results">
+
+```
+<div class="hero">
+  <div>
+    <div class="hl">Estimated Payout 💸</div>
+    <div class="hv" id="r-total">—</div>
+    <div class="hs">Based on current pacing</div>
+  </div>
+  <div class="hero-right">
+    <div class="hl">At 100% You'd Earn</div>
+    <div class="hv" id="r-full">—</div>
+  </div>
+</div>
+
+<div id="bucket-results"></div>
+
+<div class="card highlight">
+  <div class="card-title">📅 Goal Per Remaining Shift</div>
+  <p class="note" style="margin-bottom:16px;" id="shift-summary"></p>
+  <div id="shift-rows"></div>
+</div>
+
+<div class="overall-card">
+  <div class="card-title">📊 Overall Summary</div>
+  <div class="overall-grid">
+    <div class="og-box">
+      <div class="og-label">Avg Attainment</div>
+      <div class="og-val" id="r-avg">—</div>
+    </div>
+    <div class="og-box">
+      <div class="og-label">Total Sales</div>
+      <div class="og-val" id="r-sales">—</div>
+    </div>
+    <div class="og-box">
+      <div class="og-label">Total Target</div>
+      <div class="og-val" id="r-target">—</div>
+    </div>
+  </div>
+</div>
+
+<a class="reset-btn" onclick="resetCalc()">← Enter new numbers</a>
+```
+
+  </div>
+
+</div>
+<script>
+function fmt(n)  { return '$' + Math.round(n).toLocaleString(); }
+function pct(n)  { return n.toFixed(1) + '%'; }
+function barColor(p) { return p >= 100 ? 'green' : p >= 75 ? 'gold' : ''; }
+function pctColor(p) { return p >= 100 ? 'var(--green)' : p >= 75 ? 'var(--gold)' : 'var(--text)'; }
+
+function calculate() {
+const shifts = parseFloat(document.getElementById(‘shiftsLeft’).value) || 0;
+const b1T = parseFloat(document.getElementById(‘b1Target’).value) || 0;
+const b1S = parseFloat(document.getElementById(‘b1Sales’).value)  || 0;
+const b2T = parseFloat(document.getElementById(‘b2Target’).value) || 0;
+const b2S = parseFloat(document.getElementById(‘b2Sales’).value)  || 0;
+const b3T = parseFloat(document.getElementById(‘b3Target’).value) || 0;
+const b3S = parseFloat(document.getElementById(‘b3Sales’).value)  || 0;
+const c1    = parseFloat(document.getElementById(‘c1’).value)    || 0;
+const c2    = parseFloat(document.getElementById(‘c2’).value)    || 0;
+const c3    = parseFloat(document.getElementById(‘c3’).value)    || 0;
+const spiff = parseFloat(document.getElementById(‘spiff’).value) || 0;
+
+const buckets = [
+{ name: ‘📱 Phone Adds & VHI’,            target: b1T, sales: b1S, comm: c1, desc: ‘Phone activations + VHI’ },
+{ name: ‘🔄 Other Activations & Upgrades’, target: b2T, sales: b2S, comm: c2, desc: ‘Upgrades + Pull Through’ },
+{ name: ‘⭐ Adjacent Services’,             target: b3T, sales: b3S, comm: c3, desc: ‘Protection + Perks’ },
+];
+
+let totalEst = spiff, totalFull = c1 + c2 + c3 + spiff;
+let totalSales = 0, totalTarget = 0, sumPct = 0, counted = 0;
+let bucketHTML = ‘’, shiftHTML = ‘’;
+
+for (const b of buckets) {
+const attPct    = b.target > 0 ? Math.min((b.sales / b.target) * 100, 200) : 0;
+const estPay    = b.comm * (attPct / 100);
+const stillNeed = Math.max(0, b.target - b.sales);
+const done      = attPct >= 100;
+
+```
+totalEst   += estPay;
+totalSales += b.sales;
+totalTarget+= b.target;
+if (b.target > 0) { sumPct += attPct; counted++; }
+
+bucketHTML += `
+  <div class="bucket-result">
+    <div class="br-top">
+      <div>
+        <div class="br-name">${b.name}</div>
+        <div class="br-sub">${b.desc}</div>
+      </div>
+      <div>
+        <div class="br-pct" style="color:${pctColor(attPct)}">${pct(attPct)}</div>
+        <div class="br-pct-label">attainment</div>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-fill ${barColor(attPct)}" style="width:${Math.min(attPct,100)}%"></div>
+    </div>
+    <div class="stats-row">
+      <div class="mini-stat"><div class="ms-label">Sales So Far</div><div class="ms-val">${fmt(b.sales)}</div></div>
+      <div class="mini-stat"><div class="ms-label">Target</div><div class="ms-val">${fmt(b.target)}</div></div>
+      <div class="mini-stat"><div class="ms-label">Est. Payout</div><div class="ms-val ${done?'green':attPct>=75?'gold':'red'}">${fmt(estPay)}</div></div>
+    </div>
+    ${done
+      ? `<div class="need-box done">✅ Hit 100% on this bucket — great work!</div>`
+      : `<div class="need-box">⚡ Need ${fmt(stillNeed)} more to hit 100%</div>`}
+  </div>`;
+
+if (done) {
+  shiftHTML += `
+    <div class="shift-item">
+      <div><div class="si-name">${b.name}</div><div class="si-sub">Already at 100% 🎉</div></div>
+      <div><div class="si-amt green">Done!</div><div class="si-label">nothing left needed</div></div>
+    </div>`;
+} else if (shifts <= 0) {
+  shiftHTML += `
+    <div class="shift-item">
+      <div><div class="si-name">${b.name}</div><div class="si-sub">${fmt(stillNeed)} still needed</div></div>
+      <div><div class="si-amt red">—</div><div class="si-label">enter shifts above</div></div>
+    </div>`;
+} else {
+  const perShift = stillNeed / shifts;
+  const color = perShift > 300 ? 'red' : perShift > 100 ? 'gold' : 'green';
+  shiftHTML += `
+    <div class="shift-item">
+      <div><div class="si-name">${b.name}</div><div class="si-sub">${fmt(stillNeed)} left ÷ ${shifts} shifts</div></div>
+      <div><div class="si-amt ${color}">${fmt(perShift)}</div><div class="si-label">per shift to hit 100%</div></div>
+    </div>`;
+}
+```
+
+}
+
+document.getElementById(‘bucket-results’).innerHTML = bucketHTML;
+document.getElementById(‘shift-rows’).innerHTML = shiftHTML;
+document.getElementById(‘shift-summary’).textContent = shifts > 0
+? `You have ${shifts} shift${shifts===1?'':'s'} left. Here's what you need per shift to hit 100% 💪`
+: ‘Enter your remaining shifts above to see per-shift goals.’;
+
+const avg = counted > 0 ? sumPct / counted : 0;
+document.getElementById(‘r-total’).textContent  = fmt(totalEst);
+document.getElementById(‘r-full’).textContent   = fmt(totalFull);
+document.getElementById(‘r-avg’).textContent    = pct(avg);
+document.getElementById(‘r-sales’).textContent  = fmt(totalSales);
+document.getElementById(‘r-target’).textContent = fmt(totalTarget);
+
+document.getElementById(‘input-section’).style.display = ‘none’;
+document.getElementById(‘results’).style.display = ‘block’;
+window.scrollTo({ top: 0, behavior: ‘smooth’ });
+}
+
+function resetCalc() {
+document.getElementById(‘input-section’).style.display = ‘block’;
+document.getElementById(‘results’).style.display = ‘none’;
+window.scrollTo({ top: 0, behavior: ‘smooth’ });
+}
+</script>
+
+</body>
+</html>
